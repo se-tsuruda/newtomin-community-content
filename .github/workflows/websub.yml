@@ -1,0 +1,23 @@
+name: Notify WebSub hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/articles/**'
+      - 'public/stories/**'
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping WebSub hub
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST https://pubsubhubbub.appspot.com/ \
+            --data-urlencode "hub.mode=publish" \
+            --data-urlencode "hub.url=https://newtomin.com/feed.xml")
+          echo "Hub response: $STATUS"
+          if [ "$STATUS" != "204" ]; then
+            echo "::warning::WebSub ping failed (HTTP $STATUS)"
+          fi
